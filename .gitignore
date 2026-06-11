@@ -1,0 +1,9 @@
+.env
+*.env
+__pycache__/
+*.pyc
+logs/
+# Service account keys -- never commit
+service-account*.json
+google-service-account*.json
+*-credentials.json

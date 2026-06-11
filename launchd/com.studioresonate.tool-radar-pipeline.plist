@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Tool Radar pipeline launchd job. Runs daily at 7:00am ET.
+
+  Install:
+      cp projects/tool-radar-agent/launchd/com.studioresonate.tool-radar-pipeline.plist ~/Library/LaunchAgents/
+      launchctl load -w ~/Library/LaunchAgents/com.studioresonate.tool-radar-pipeline.plist
+
+  Verify:
+      launchctl list | grep tool-radar
+      launchctl print gui/$(id -u)/com.studioresonate.tool-radar-pipeline
+
+  Trigger manually:
+      launchctl start com.studioresonate.tool-radar-pipeline
+
+  Unload:
+      launchctl unload -w ~/Library/LaunchAgents/com.studioresonate.tool-radar-pipeline.plist
+
+  Logs:
+      ~/Library/Logs/tool-radar-pipeline.log
+
+  Schedule:
+      Daily at 7:00 AM (Hour=7, Minute=0). launchd uses local time, no
+      conversion needed. If your Mac is asleep at fire time, the job runs on
+      next wake.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.studioresonate.tool-radar-pipeline</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/nickfletcher/Documents/ea-claude/projects/tool-radar-agent/launchd/run-pipeline.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>7</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/nickfletcher/Library/Logs/tool-radar-pipeline.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/nickfletcher/Library/Logs/tool-radar-pipeline.stderr.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/nickfletcher/Documents/ea-claude/projects/tool-radar-agent</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <!--
+      Inherit user PATH so common tools resolve. The runner also has hard-coded
+      paths for safety, but this lets manual `launchctl start` runs find tools.
+    -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/nickfletcher/.pyenv/versions/3.12.4/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>/Users/nickfletcher</string>
+    </dict>
+</dict>
+</plist>
